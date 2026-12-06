@@ -1,0 +1,36 @@
+# Over-unders: 3 min at 93% then 1 min at 104% of FTP, 80 minutes total. 10 min warm-up, 10 min cool-down.
+# Columns: duration (mm:ss), watts, label. Targets assume an FTP of about 235 W; use the Power scale box to adjust.
+duration,watts,label
+3:00,110,Warm-up
+3:00,135,Warm-up
+2:00,160,Warm-up
+2:00,185,Warm-up
+3:00,218,Under 1
+1:00,245,Over 1
+3:00,218,Under 1
+1:00,245,Over 1
+3:00,218,Under 1
+1:00,245,Over 1
+3:00,218,Under 1
+1:00,245,Over 1
+6:00,130,Recovery
+3:00,218,Under 2
+1:00,245,Over 2
+3:00,218,Under 2
+1:00,245,Over 2
+3:00,218,Under 2
+1:00,245,Over 2
+3:00,218,Under 2
+1:00,245,Over 2
+6:00,130,Recovery
+3:00,218,Under 3
+1:00,245,Over 3
+3:00,218,Under 3
+1:00,245,Over 3
+3:00,218,Under 3
+1:00,245,Over 3
+3:00,218,Under 3
+1:00,245,Over 3
+4:00,125,Cool-down
+3:00,105,Cool-down
+3:00,90,Cool-down

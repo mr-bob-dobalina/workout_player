@@ -1,0 +1,11 @@
+# Zone 2 endurance (steady, about 66% of FTP), 80 minutes total. 10 min warm-up, 10 min cool-down.
+# Columns: duration (mm:ss), watts, label. Targets assume an FTP of about 235 W; use the Power scale box to adjust.
+duration,watts,label
+3:00,110,Warm-up
+3:00,135,Warm-up
+2:00,160,Warm-up
+2:00,185,Warm-up
+60:00,155,Zone 2
+4:00,125,Cool-down
+3:00,105,Cool-down
+3:00,90,Cool-down

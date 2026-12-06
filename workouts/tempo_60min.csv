@@ -1,0 +1,14 @@
+# Tempo (about 83% of FTP), 60 minutes total. 10 min warm-up, 5 min cool-down.
+# Columns: duration (mm:ss), watts, label. Targets assume an FTP of about 235 W; use the Power scale box to adjust.
+duration,watts,label
+3:00,110,Warm-up
+3:00,135,Warm-up
+2:00,160,Warm-up
+2:00,185,Warm-up
+13:00,195,Tempo 1
+3:00,130,Recovery
+13:00,195,Tempo 2
+3:00,130,Recovery
+13:00,195,Tempo 3
+3:00,120,Cool-down
+2:00,95,Cool-down

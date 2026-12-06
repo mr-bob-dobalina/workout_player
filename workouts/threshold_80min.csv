@@ -1,0 +1,15 @@
+# Threshold (about 98% of FTP), 80 minutes total. 15 min warm-up, 10 min cool-down.
+# Columns: duration (mm:ss), watts, label. Targets assume an FTP of about 235 W; use the Power scale box to adjust.
+duration,watts,label
+4:00,105,Warm-up
+4:00,130,Warm-up
+4:00,155,Warm-up
+3:00,180,Warm-up
+15:00,230,Threshold 1
+5:00,130,Recovery
+15:00,230,Threshold 2
+5:00,130,Recovery
+15:00,230,Threshold 3
+4:00,125,Cool-down
+3:00,105,Cool-down
+3:00,90,Cool-down
