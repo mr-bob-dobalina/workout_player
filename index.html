@@ -204,10 +204,34 @@ fieldset{border:0;padding:0;margin:0 0 4px;min-width:0}
 #help a{color:var(--acc)}
 #help p{margin:8px 0}
 </style>
-<script>(function(){try{var t=localStorage.getItem("erg_theme");if(t==="win95"||t==="cyber"){["modern","win95","cyber"].forEach(function(k){document.getElementById("css-"+k).media=k===t?"all":"not all"})}}catch(e){}})();</script>
+<style id="css-common">
+#themeBar{justify-content:space-between}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:0 0 14px}
+.cbar button{min-width:112px}
+#cv{height:260px}#cv2{height:180px}
+html.collapsed body{max-width:none}
+html.collapsed .layout{grid-template-columns:minmax(0,1fr)}
+html.collapsed .side{display:none}
+html.collapsed #cv{height:340px}
+html.collapsed #cv2{height:230px}
+@media (min-width:1200px){html.collapsed .main .grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.builder{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:12px 5.6em 64px auto 1fr;gap:8px;align-items:center}
+.brow.head{grid-template-columns:auto 64px auto}
+.brow input[type=number]{width:100%}
+.inner{display:flex;flex-direction:column;gap:8px;margin-left:5px;padding-left:12px;border-left:3px solid var(--mut)}
+.swatch{width:12px;height:12px;display:inline-block}
+.swatch.work,.seg.work{background:var(--acc)}
+.swatch.rest,.seg.rest{background:var(--mut);opacity:.4}
+.swatch.warm,.swatch.cool,.seg.warm,.seg.cool{background:var(--mut);opacity:.75}
+.bar{display:flex;gap:1px;height:16px}
+.seg{min-width:2px}
+.bpow,.bnote{font-size:12px;color:var(--mut);white-space:nowrap}
+</style>
+<script>(function(){try{var t=localStorage.getItem("erg_theme");if(t==="win95"||t==="cyber"){["modern","win95","cyber"].forEach(function(k){document.getElementById("css-"+k).media=k===t?"all":"not all"})}if(localStorage.getItem("erg_side")==="collapsed")document.documentElement.classList.add("collapsed");}catch(e){}})();</script>
 </head>
 <body data-theme="modern">
-<div id="themeBar"><label>Theme <select id="themeSel"><option value="modern">Modern</option><option value="win95">Windows 95</option><option value="cyber">Cyberpunk</option></select></label></div>
+<div id="themeBar"><button id="btnSide">Hide setup panel</button><label>Theme <select id="themeSel"><option value="modern">Modern</option><option value="win95">Windows 95</option><option value="cyber">Cyberpunk</option></select></label></div>
 <div class="win">
   <div class="title"><span>ERG Workout Player</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
   <div class="body">
@@ -236,24 +260,18 @@ fieldset{border:0;padding:0;margin:0 0 4px;min-width:0}
         <div class="fgrid">
           <label>Type <select id="genType"><option value="recovery">Recovery</option><option value="z2">Z2</option><option value="tempo">Tempo</option><option value="ss" selected>Sweet Spot</option><option value="thr">Threshold</option><option value="vo2">VO2max</option></select></label>
           <label>FTP (W) <input type="number" id="genFtp" value="200" min="50" max="600"></label>
-          <label>Interval (min) <input type="number" id="genOn" value="15" min="0.5" max="120" step="0.5"></label>
-          <label>Recovery (min) <input type="number" id="genOff" value="5" min="0" max="30" step="0.5"></label>
-          <label>Count <input type="number" id="genReps" value="2" min="1" max="20"></label>
-          <label>Warm-up <select id="genWarm"><option value="5">5 min</option><option value="10" selected>10 min</option></select></label>
-          <label>Cool-down <select id="genCool"><option value="0">None</option><option value="5" selected>5 min</option><option value="10">10 min</option></select></label>
-          <button id="btnGen">Generate</button>
-        </div>
-      </fieldset>
-      <fieldset><legend>Controls</legend><div class="sec">Controls</div>
-        <div class="cgrid">
-          <button id="btnStart" class="pri" disabled>Start</button>
-          <button id="btnPause" disabled>Pause</button>
-          <button id="btnSkip" disabled>Skip block</button>
-          <button id="btnStop" disabled>Stop</button>
-          <button id="btnDn" disabled>-5 W</button>
-          <button id="btnUp" disabled>+5 W</button>
-          <button id="btnFit" disabled style="grid-column:1/-1">Download .fit</button>
-          <span id="offs" style="grid-column:1/-1"></span>
+          <div class="builder">
+            <div class="brow head"><span class="bname">Repeat</span><input type="number" id="genReps" value="2" min="1" max="20" aria-label="Number of repeats"><span>times</span></div>
+            <div class="inner">
+              <div class="brow"><span class="swatch work"></span><span class="bname">Work</span><input type="number" id="genOn" value="15" min="0.5" max="120" step="0.5" aria-label="Work length in minutes"><span>min</span><span class="bpow" id="genOnW"></span></div>
+              <div class="brow"><span class="swatch rest"></span><span class="bname">Recovery</span><input type="number" id="genOff" value="5" min="0" max="30" step="0.5" aria-label="Recovery length in minutes"><span>min</span><span class="bpow" id="genOffW"></span></div>
+            </div>
+            <div class="brow"><span class="swatch warm"></span><span class="bname">Warm-up</span><input type="number" id="genWarm" value="5" min="0" max="90" step="0.5" aria-label="Warm-up length in minutes"><span>min</span><span class="bpow"></span></div>
+            <div class="brow"><span class="swatch cool"></span><span class="bname">Cool-down</span><input type="number" id="genCool" value="5" min="0" max="90" step="0.5" aria-label="Cool-down length in minutes"><span>min</span><span class="bpow"></span></div>
+            <div class="bar" id="genBar" aria-hidden="true"></div>
+            <div class="bnote" id="genNote"></div>
+          </div>
+          <button id="btnGen" style="grid-column:1/-1">Generate</button>
         </div>
       </fieldset>
     </div>
@@ -268,12 +286,22 @@ fieldset{border:0;padding:0;margin:0 0 4px;min-width:0}
         <div class="tile"><small>Elapsed / total</small><b id="tElapsed">–</b></div>
         <div class="tile"><small>Next block</small><b id="tNext">–</b></div>
       </div>
+      <div class="cbar">
+        <button id="btnStart" class="pri" disabled>Start</button>
+        <button id="btnPause" disabled>Pause</button>
+        <button id="btnSkip" disabled>Skip block</button>
+        <button id="btnStop" disabled>Stop</button>
+        <button id="btnDn" disabled>-5 W</button>
+        <button id="btnUp" disabled>+5 W</button>
+        <button id="btnFit" disabled>Download .fit</button>
+        <span id="offs"></span>
+      </div>
       <div class="sunk"><canvas id="cv" aria-label="Workout profile with progress and actual power"></canvas></div>
-      <div class="sunk" style="margin-top:8px"><canvas id="cv2" style="height:180px" aria-label="Heart rate over the workout, same time scale as power"></canvas></div>
+      <div class="sunk" style="margin-top:8px"><canvas id="cv2" aria-label="Heart rate over the workout, same time scale as power"></canvas></div>
       <div id="log"></div>
       <details id="help"><summary>Help and example workouts</summary>
         <p><b>Connect.</b> Use Chrome or Edge on a computer or Android phone (Safari, Firefox and iPhones cannot connect to Bluetooth devices from a web page). Close Zwift and any other app that controls your trainer, wake the trainer by pedaling, press Connect trainer and pick it from the list. A heart rate monitor (a Garmin watch must be in broadcast heart rate mode) and a backup power meter connect the same way.</p>
-        <p><b>Workouts.</b> Load a CSV with one block per line: <code>duration,watts,label</code>. Duration is seconds or mm:ss, the label is optional, and lines starting with # are ignored. Or use Generate workout to build one from a type, interval length, recovery length and count. Power targets are capped at 1000 W.</p>
+        <p><b>Workouts.</b> Load a CSV with one block per line: <code>duration,watts,label</code>. Duration is seconds or mm:ss, the label is optional, and lines starting with # are ignored. Or use Generate workout: pick a type, then set the repeats, the work length, the recovery length, and any warm-up and cool-down. Power targets are capped at 1000 W.</p>
         <p><b>Riding.</b> ERG mode holds each block’s target. Untick it to ride free at a fixed grade, with the targets shown as a guide. Pause drops the trainer to 50 W. When the workout ends or you press Stop, the page saves a .fit file (one lap per block) and a simple .csv of time, heart rate and power.</p>
         <p><b>Example workouts</b> (these assume an FTP of 235 W; set Power scale to your FTP ÷ 235 × 100):</p>
         <ul><li>Zone 2: <a href="workouts/zone2_40min.csv" download>40 min</a> &middot; <a href="workouts/zone2_60min.csv" download>60 min</a> &middot; <a href="workouts/zone2_80min.csv" download>80 min</a></li><li>Tempo: <a href="workouts/tempo_40min.csv" download>40 min</a> &middot; <a href="workouts/tempo_60min.csv" download>60 min</a> &middot; <a href="workouts/tempo_80min.csv" download>80 min</a></li><li>Sweet spot: <a href="workouts/sweetspot_40min.csv" download>40 min</a> &middot; <a href="workouts/sweetspot_60min.csv" download>60 min</a> &middot; <a href="workouts/sweetspot_80min.csv" download>80 min</a></li><li>Threshold: <a href="workouts/threshold_40min.csv" download>40 min</a> &middot; <a href="workouts/threshold_60min.csv" download>60 min</a> &middot; <a href="workouts/threshold_80min.csv" download>80 min</a></li><li>VO2max: <a href="workouts/vo2max_40min.csv" download>40 min</a> &middot; <a href="workouts/vo2max_60min.csv" download>60 min</a> &middot; <a href="workouts/vo2max_80min.csv" download>80 min</a></li><li>Over-unders: <a href="workouts/overunder_40min.csv" download>40 min</a> &middot; <a href="workouts/overunder_60min.csv" download>60 min</a> &middot; <a href="workouts/overunder_80min.csv" download>80 min</a></li></ul>
@@ -704,32 +732,63 @@ const GEN = {                            // pct = percent of FTP; on, off (minut
   thr:      { name: "Threshold",  pct: 98,  on: 10, off: 5, reps: 3 },
   vo2:      { name: "VO2max",     pct: 115, on: 4,  off: 4, reps: 5 }
 };
-const WARM = { 5: [[2, 47], [2, 60], [1, 72]], 10: [[3, 47], [3, 57], [2, 68], [2, 79]] };   // [minutes, percent of FTP]
-const COOL = { 5: [[3, 51], [2, 40]], 10: [[4, 53], [3, 45], [3, 38]] };
 const REST_PCT = 55;                     // power between intervals
-function generate(){
-  if(state !== "idle"){ log("Stop the current workout before generating a new one."); return; }
+// a warm-up or cool-down of any length becomes a short ramp of 1 to 5 steps (each at least 30 s) between two percentages of FTP
+function rampRows(min, from, to, n, label, kind, w){
+  const total = Math.round(min * 60);
+  if(total < 30) return [];
+  n = Math.min(n, Math.floor(total / 30));
+  const base = Math.floor(total / n), rows = [];
+  for(let i = 0; i < n; i++){
+    const pct = n === 1 ? (from + to) / 2 : from + (to - from) * i / (n - 1);
+    rows.push([i === n - 1 ? total - base * (n - 1) : base, w(pct), label, kind]);
+  }
+  return rows;
+}
+const warmSteps = m => m < 2 ? 1 : m <= 4 ? 2 : m <= 7 ? 3 : m <= 12 ? 4 : 5;
+const coolSteps = m => m <= 3 ? 1 : m <= 7 ? 2 : 3;
+function genRows(){
   const g = GEN[$("genType").value], ftp = parseFloat($("genFtp").value) || 0;
   const on = Math.round((parseFloat($("genOn").value) || 0) * 60), off = Math.round((parseFloat($("genOff").value) || 0) * 60);
   const reps = Math.round(parseFloat($("genReps").value) || 0);
-  if(ftp < 50 || on < 10 || reps < 1){ log("Enter an FTP of at least 50 W, an interval length, and a count of at least 1."); return; }
-  try{ localStorage.setItem("erg_ftp", String(ftp)); }catch(e){}
-  const w = pct => Math.round(pct * ftp / 100), rows = [];
-  WARM[$("genWarm").value].forEach(([m, p]) => rows.push([m * 60, w(p), "Warm-up"]));
+  const warm = parseFloat($("genWarm").value) || 0, cool = parseFloat($("genCool").value) || 0;
+  if(ftp < 50 || on < 10 || reps < 1) return { g: g, ftp: ftp, rows: null };
+  const w = pct => Math.round(pct * ftp / 100);
+  const rows = rampRows(warm, 47, 75, warmSteps(warm), "Warm-up", "warm", w);
   if(off > 0){
     for(let i = 1; i <= reps; i++){
-      rows.push([on, w(g.pct), g.name + " " + i]);
-      if(i < reps) rows.push([off, w(REST_PCT), "Recovery"]);
+      rows.push([on, w(g.pct), g.name + " " + i, "work"]);
+      if(i < reps) rows.push([off, w(REST_PCT), "Recovery", "rest"]);
     }
-  }else rows.push([on * reps, w(g.pct), g.name]);   // no recovery: one continuous block
-  const cool = $("genCool").value;
-  if(cool !== "0") COOL[cool].forEach(([m, p]) => rows.push([m * 60, w(p), "Cool-down"]));
-  $("fileName").textContent = "";
-  loadText(rows.map(r => r.join(",")).join("\n"));
+  }else rows.push([on * reps, w(g.pct), g.name, "work"]);   // no recovery: one continuous block
+  return { g: g, ftp: ftp, rows: rows.concat(rampRows(cool, 55, 40, coolSteps(cool), "Cool-down", "cool", w)) };
 }
-$("genType").onchange = () => { const g = GEN[$("genType").value]; $("genOn").value = g.on; $("genOff").value = g.off; $("genReps").value = g.reps; };
+function updatePreview(){                // power labels, proportional bar and total for the current settings
+  const r = genRows(), bar = $("genBar");
+  bar.textContent = "";
+  $("genOnW").textContent = r.ftp ? r.g.pct + "% FTP, " + Math.round(r.g.pct * r.ftp / 100) + " W" : "";
+  $("genOffW").textContent = !(parseFloat($("genOff").value) > 0) ? "none" : r.ftp ? REST_PCT + "% FTP, " + Math.round(REST_PCT * r.ftp / 100) + " W" : "";
+  if(!r.rows){ $("genNote").textContent = "Enter an FTP of at least 50 W, a work length and a count."; return; }
+  r.rows.forEach(x => {
+    const d = document.createElement("div");
+    d.className = "seg " + x[3]; d.style.flexGrow = x[0]; d.title = x[2] + ": " + fmt(x[0]) + " at " + x[1] + " W";
+    bar.appendChild(d);
+  });
+  $("genNote").textContent = fmt(r.rows.reduce((s, x) => s + x[0], 0)) + " total, " + r.rows.length + " blocks";
+}
+function generate(){
+  if(state !== "idle"){ log("Stop the current workout before generating a new one."); return; }
+  const r = genRows();
+  if(!r.rows){ log("Enter an FTP of at least 50 W, a work length of at least 10 seconds, and a count of at least 1."); return; }
+  try{ localStorage.setItem("erg_ftp", String(r.ftp)); }catch(e){}
+  $("fileName").textContent = "";
+  loadText(r.rows.map(x => x.slice(0, 3).join(",")).join("\n"));
+}
+$("genType").onchange = () => { const g = GEN[$("genType").value]; $("genOn").value = g.on; $("genOff").value = g.off; $("genReps").value = g.reps; updatePreview(); };
+["genFtp", "genOn", "genOff", "genReps", "genWarm", "genCool"].forEach(id => $(id).addEventListener("input", updatePreview));
 $("btnGen").onclick = generate;
 try{ const f = localStorage.getItem("erg_ftp"); if(f) $("genFtp").value = f; }catch(e){}
+updatePreview();
 
 $("btnConn").onclick = connect;
 $("btnHr").onclick = connectHR;
@@ -766,6 +825,17 @@ function setTheme(t, save){
 $("themeSel").onchange = () => setTheme($("themeSel").value, true);
 let savedTheme = null; try{ savedTheme = localStorage.getItem("erg_theme"); }catch(e){}
 setTheme(savedTheme || "modern", false);
+
+/* ---------- Collapsible setup panel ---------- */
+function setSide(collapsed, save){
+  document.documentElement.classList.toggle("collapsed", collapsed);
+  $("btnSide").textContent = collapsed ? "Show setup panel" : "Hide setup panel";
+  if(save){ try{ localStorage.setItem("erg_side", collapsed ? "collapsed" : "open"); }catch(e){} }
+  render(); requestAnimationFrame(render);
+}
+$("btnSide").onclick = () => setSide(!document.documentElement.classList.contains("collapsed"), true);
+let savedSide = null; try{ savedSide = localStorage.getItem("erg_side"); }catch(e){}
+setSide(savedSide === "collapsed", false);
 </script>
 </body>
 </html>
