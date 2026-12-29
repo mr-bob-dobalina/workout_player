@@ -1,3 +1,4 @@
+<img width="1920" height="1080" alt="erg-player-fullscreen-vo2max-dark" src="https://github.com/user-attachments/assets/df4ceb01-6966-4692-8cca-f12bdd38bebc" />
 # ERG Workout Player
 
 A single-page web app that loads a workout and holds each power target on a smart trainer
