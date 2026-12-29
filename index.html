@@ -208,6 +208,9 @@ fieldset{border:0;padding:0;margin:0 0 4px;min-width:0}
 #themeBar{justify-content:space-between}
 .cbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:0 0 14px}
 .cbar button{min-width:112px}
+.ergbox{display:inline-flex;align-items:center;gap:14px;white-space:nowrap;margin:0 4px}
+.cbar label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.cbar input[type=number]{width:68px}
 #cv{height:260px}#cv2{height:180px}
 html.collapsed body{max-width:none}
 html.collapsed .layout{grid-template-columns:minmax(0,1fr)}
@@ -257,9 +260,8 @@ html.collapsed:fullscreen #cv2{height:max(230px,26vh)}
           <input type="file" id="file" accept=".csv,.txt" hidden>
           <div id="fileName" class="fname"></div>
           <label>Power scale (%) <input type="number" id="scale" value="100" min="10" max="200"></label>
-          <label>.fit power from <select id="fitSrc"><option value="trainer">Trainer</option><option value="backup">Backup</option></select></label>
-          <label class="chk"><input type="checkbox" id="erg" checked> ERG mode</label>
-          <label>Grade when ERG is off (%) <input type="number" id="grade" value="0" min="-10" max="20" step="0.5"></label>
+          <label>Max heart rate (bpm) <input type="number" id="maxHr" value="190" min="100" max="250" step="1"></label>
+          <label style="grid-column:1/-1">.fit power from <select id="fitSrc"><option value="trainer">Trainer</option><option value="backup">Backup</option></select></label>
         </div>
       </fieldset>
       <fieldset><legend>Generate workout</legend><div class="sec">Generate workout</div>
@@ -299,6 +301,8 @@ html.collapsed:fullscreen #cv2{height:max(230px,26vh)}
         <button id="btnStop" disabled>Stop</button>
         <button id="btnDn" disabled>-5 W</button>
         <button id="btnUp" disabled>+5 W</button>
+        <span class="ergbox"><label class="chk"><input type="checkbox" id="erg" checked> ERG mode</label>
+        <label class="gr">Grade when ERG is off (%) <input type="number" id="grade" value="0" min="-10" max="20" step="0.5"></label></span>
         <button id="btnFit" disabled>Download .fit</button>
         <span id="offs"></span>
       </div>
@@ -307,7 +311,7 @@ html.collapsed:fullscreen #cv2{height:max(230px,26vh)}
       <div id="log"></div>
       <details id="help"><summary>Help and example workouts</summary>
         <p><b>Connect.</b> Use Chrome or Edge on a computer or Android phone (Safari, Firefox and iPhones cannot connect to Bluetooth devices from a web page). Close Zwift and any other app that controls your trainer, wake the trainer by pedaling, press Connect trainer and pick it from the list. A heart rate monitor (a Garmin watch must be in broadcast heart rate mode) and a backup power meter connect the same way.</p>
-        <p><b>Workouts.</b> Load a CSV with one block per line: <code>duration,watts,label</code>. Duration is seconds or mm:ss, the label is optional, and lines starting with # are ignored. Or use Generate workout: pick a type, then set the repeats, the work length, the recovery length, and any warm-up and cool-down. Power targets are capped at 1000 W.</p>
+        <p><b>Workouts.</b> Load a CSV with one block per line: <code>duration,watts,label</code>. Duration is seconds or mm:ss, the label is optional, and lines starting with # are ignored. Or use Generate workout: pick a type, then set the repeats, the work length, the recovery length, and any warm-up and cool-down (these ramp up or down in 1-minute steps, each its own lap in the .fit file). Set your max heart rate in the Workout section to show it as a dashed line on the heart rate chart. Power targets are capped at 1000 W.</p>
         <p><b>Riding.</b> ERG mode holds each block’s target. Untick it to ride free at a fixed grade, with the targets shown as a guide. Pause drops the trainer to 50 W. When the workout ends or you press Stop, the page saves a .fit file (one lap per block) and a simple .csv of time, heart rate and power. For the biggest view, use Full screen together with Hide setup panel; press Esc to leave full screen.</p>
         <p><b>Example workouts</b> (these assume an FTP of 235 W; set Power scale to your FTP ÷ 235 × 100):</p>
         <ul><li>Zone 2: <a href="workouts/zone2_40min.csv" download>40 min</a> &middot; <a href="workouts/zone2_60min.csv" download>60 min</a> &middot; <a href="workouts/zone2_80min.csv" download>80 min</a></li><li>Tempo: <a href="workouts/tempo_40min.csv" download>40 min</a> &middot; <a href="workouts/tempo_60min.csv" download>60 min</a> &middot; <a href="workouts/tempo_80min.csv" download>80 min</a></li><li>Sweet spot: <a href="workouts/sweetspot_40min.csv" download>40 min</a> &middot; <a href="workouts/sweetspot_60min.csv" download>60 min</a> &middot; <a href="workouts/sweetspot_80min.csv" download>80 min</a></li><li>Threshold: <a href="workouts/threshold_40min.csv" download>40 min</a> &middot; <a href="workouts/threshold_60min.csv" download>60 min</a> &middot; <a href="workouts/threshold_80min.csv" download>80 min</a></li><li>VO2max: <a href="workouts/vo2max_40min.csv" download>40 min</a> &middot; <a href="workouts/vo2max_60min.csv" download>60 min</a> &middot; <a href="workouts/vo2max_80min.csv" download>80 min</a></li><li>Over-unders: <a href="workouts/overunder_40min.csv" download>40 min</a> &middot; <a href="workouts/overunder_60min.csv" download>60 min</a> &middot; <a href="workouts/overunder_80min.csv" download>80 min</a></li></ul>
@@ -606,6 +610,7 @@ function axis(g, W, H){                  // shared time axis: tick every 5 minut
   }
   g.restore();
 }
+const maxHr = () => Math.min(250, Math.max(100, parseFloat($("maxHr").value) || 190));
 function drawHr(){                       // same time axis as the power chart: 0 to total workout time
   const c = $("cv2"), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   c.width = r.width * dpr; c.height = r.height * dpr;
@@ -616,18 +621,28 @@ function drawHr(){                       // same time axis as the power chart: 0
   g.font = themeFont(); g.fillStyle = cs.getPropertyValue("--mut").trim();
   if(!total){ g.fillText("Load a workout to plot heart rate on the same time scale.", 10, 20); return; }
   axis(g, W, H);
-  if(hrTrace.length < 2){ g.fillText("Heart rate will plot here once the workout is running.", 10, 20); }
+  // fixed scale: 60 bpm up to max HR + 10, so the chart looks the same every ride (it only stretches if you exceed your max)
+  const mx = maxHr(), obs = hrTrace.map(p => p[1]);
+  const lo = Math.min(60, obs.length ? Math.floor((Math.min(...obs) - 5) / 10) * 10 : 60);
+  const hi = Math.max(mx, obs.length ? Math.max(...obs) : 0) + 10;
+  const yOf = v => H - (v - lo) / (hi - lo) * H;
+  const mut = cs.getPropertyValue("--mut").trim(), ticks = [];
+  for(let v = Math.ceil(lo / 20) * 20; v < hi; v += 20) if(Math.abs(yOf(v) - yOf(mx)) >= 12) ticks.push(v);   // leave room for the max HR label
+  g.save(); g.lineWidth = 1; g.strokeStyle = mut;
+  ticks.forEach(v => { g.globalAlpha = 0.15; g.beginPath(); g.moveTo(0, yOf(v)); g.lineTo(W, yOf(v)); g.stroke(); });
+  g.globalAlpha = 0.9; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(0, yOf(mx)); g.lineTo(W, yOf(mx)); g.stroke();
+  g.restore();
+  if(hrTrace.length < 2){ g.fillText("Heart rate will plot here once the workout is running.", 44, H - 8); }
   else{
-    let lo = Math.min(...hrTrace.map(p => p[1])) - 5, hi = Math.max(...hrTrace.map(p => p[1])) + 5;
-    if(hi - lo < 30){ const m = (hi + lo) / 2; lo = m - 15; hi = m + 15; }
-    g.fillText(Math.round(hi), 6, 14); g.fillText(Math.round(lo), 6, H - 6);
     g.strokeStyle = cs.getPropertyValue("--bad").trim(); g.lineWidth = 2; g.beginPath();
     hrTrace.forEach((p, i) => {
-      const x = p[0] / total * W, y = H - (p[1] - lo) / (hi - lo) * H;
+      const x = p[0] / total * W, y = yOf(p[1]);
       i ? g.lineTo(x, y) : g.moveTo(x, y);
     });
     g.stroke();
   }
+  g.fillStyle = mut; g.textAlign = "left"; ticks.forEach(v => g.fillText(v, 6, yOf(v) - 3));
+  g.textAlign = "right"; g.fillText("Max " + mx, W - 6, yOf(mx) + 13); g.textAlign = "left";
   const px = elapsed / total * W;
   g.strokeStyle = fg; g.lineWidth = 2; g.beginPath(); g.moveTo(px, 0); g.lineTo(px, H); g.stroke();
 }
@@ -739,20 +754,17 @@ const GEN = {                            // pct = percent of FTP; on, off (minut
   vo2:      { name: "VO2max",     pct: 115, on: 4,  off: 4, reps: 5 }
 };
 const REST_PCT_DEFAULT = 55;                     // power between intervals
-// a warm-up or cool-down of any length becomes a short ramp of 1 to 5 steps (each at least 30 s) between two percentages of FTP
-function rampRows(min, from, to, n, label, kind, w){
+// a warm-up or cool-down becomes a ramp of 1-minute steps between two percentages of FTP (odd lengths: steps of 45 to 90 s)
+function rampRows(min, from, to, label, kind, w){
   const total = Math.round(min * 60);
   if(total < 30) return [];
-  n = Math.min(n, Math.floor(total / 30));
-  const base = Math.floor(total / n), rows = [];
+  const n = Math.max(1, Math.round(total / 60)), rows = [];
   for(let i = 0; i < n; i++){
     const pct = n === 1 ? (from + to) / 2 : from + (to - from) * i / (n - 1);
-    rows.push([i === n - 1 ? total - base * (n - 1) : base, w(pct), label, kind]);
+    rows.push([Math.floor(total / n) + (i < total % n ? 1 : 0), w(pct), label, kind]);
   }
   return rows;
 }
-const warmSteps = m => m < 2 ? 1 : m <= 4 ? 2 : m <= 7 ? 3 : m <= 12 ? 4 : 5;
-const coolSteps = m => m <= 3 ? 1 : m <= 7 ? 2 : 3;
 function genRows(){
   const g = GEN[$("genType").value], ftp = parseFloat($("genFtp").value) || 0;
   const on = Math.round((parseFloat($("genOn").value) || 0) * 60), off = Math.round((parseFloat($("genOff").value) || 0) * 60);
@@ -762,14 +774,14 @@ function genRows(){
   const workPct = parseFloat($("genOnPct").value) || 0, restPct = parseFloat($("genOffPct").value) || 0;
   if(workPct < 10 || (off > 0 && restPct < 10)) return { g: g, ftp: ftp, workPct: workPct, restPct: restPct, rows: null };
   const w = pct => Math.round(pct * ftp / 100);
-  const rows = rampRows(warm, 47, 75, warmSteps(warm), "Warm-up", "warm", w);
+  const rows = rampRows(warm, 47, 75, "Warm-up", "warm", w);
   if(off > 0){
     for(let i = 1; i <= reps; i++){
       rows.push([on, w(workPct), g.name + " " + i, "work"]);
       if(i < reps) rows.push([off, w(restPct), "Recovery", "rest"]);
     }
   }else rows.push([on * reps, w(workPct), g.name, "work"]);   // no recovery: one continuous block
-  return { g: g, ftp: ftp, workPct: workPct, restPct: restPct, rows: rows.concat(rampRows(cool, 55, 40, coolSteps(cool), "Cool-down", "cool", w)) };
+  return { g: g, ftp: ftp, workPct: workPct, restPct: restPct, rows: rows.concat(rampRows(cool, 55, 40, "Cool-down", "cool", w)) };
 }
 function updatePreview(){                // power labels, proportional bar and total for the current settings
   const r = genRows(), bar = $("genBar");
@@ -799,6 +811,8 @@ $("genType").onchange = () => { const g = GEN[$("genType").value]; $("genOn").va
 ["genFtp", "genOn", "genOff", "genReps", "genWarm", "genCool", "genOnPct", "genOffPct"].forEach(id => $(id).addEventListener("input", updatePreview));
 $("btnGen").onclick = generate;
 try{ const f = localStorage.getItem("erg_ftp"); if(f) $("genFtp").value = f; }catch(e){}
+try{ const m = localStorage.getItem("erg_maxhr"); if(m) $("maxHr").value = m; }catch(e){}
+$("maxHr").addEventListener("input", () => { try{ localStorage.setItem("erg_maxhr", String(maxHr())); }catch(e){} drawHr(); });
 updatePreview();
 
 $("btnConn").onclick = connect;
